@@ -1,182 +1,59 @@
 # js-pkg-go
 
-A simple JavaScript/TypeScript utility library for mathematical operations.
+> **Legacy — documentation only.** The source was removed from `main` on 2026-11-13 and is
+> preserved at tag [`legacy-2026-11`](https://github.com/RamiroG8k/js-pkg-go/tree/legacy-2026-11).
+> This was the template every library in the fleet was scaffolded from (`pos8k-map`, `g8k-ui`,
+> `businumbers`). Docs-only means it is no longer cloneable as a starter — see the rebuild notes.
 
-## Installation
+## What it was
 
-Install the library using npm:
+A **TypeScript library publishing template**: not a utility library, despite the README. The only
+"library" code is an example `sum()` module. Everything else is the pipeline around it:
+
+```
+scripts/build/     Bun.build bundling + .d.ts generation
+scripts/test/      test runner wrapper (all / file / coverage modes)
+publish.ts         version bump + npm publish (patch / minor / major)
+src/               example module (sum) + barrel
+tsconfig.build.json
+```
+
+Bun-native: no tsup, no rollup, no jest — `bun build`, `bun test`, `bun publish`.
+
+## What the scripts did
+
+| Command | Behaviour |
+|---|---|
+| `build:local` | bundle + types + sourcemaps + a `.tgz` for local install |
+| `build:dev` | bundle + types + sourcemaps |
+| `build:prod` | bundle + types, minified |
+| `test:coverage` / `test:file` | run all tests or a single file, with coverage |
+| `publish:patch` / `:minor` / `:major` | bump, build, publish to npm |
+| `publish:info` | show the package that would be published |
+
+Each script had its own `help.ts`, `types.ts`, `utils.ts` — the pattern was consistent and worth
+copying even if the implementation was not.
+
+## What worked, worth reusing
+
+- **One build command per intent** (`local` / `dev` / `prod`) instead of flag soup.
+- `publish:info` before `publish:*` — see the tarball contents before shipping it.
+- A `src/<feature>/` folder per module with `types.ts` beside the implementation.
+- Bun as the whole toolchain: install, build, test, publish.
+
+## Why it stopped
+
+It served its purpose: `pos8k-map` and `g8k-ui` used this shape. Once the packages existed, the
+template stopped being maintained and its README kept the example-library text.
+
+## Rebuild notes
+
+See [docs/refactor-brief.md](docs/refactor-brief.md).
+
+## Recover the code
 
 ```bash
-npm install @g8k/js-pkg-go
+git clone https://github.com/RamiroG8k/js-pkg-go && cd js-pkg-go
+git checkout legacy-2026-11
+bun install && bun run build:prod
 ```
-
-Or using yarn:
-
-```bash
-yarn add @g8k/js-pkg-go
-```
-
-Or using bun:
-
-```bash
-bun add @g8k/js-pkg-go
-```
-
-## Usage
-
-### Import the library
-
-#### ES6 Modules (recommended)
-
-```javascript
-import { sum } from '@g8k/js-pkg-go';
-```
-
-#### TypeScript
-
-```typescript
-import { sum } from '@g8k/js-pkg-go';
-```
-
-#### CommonJS
-
-```javascript
-const { sum } = require('@g8k/js-pkg-go');
-```
-
-### Examples
-
-#### Basic Usage
-
-```javascript
-import { sum } from '@g8k/js-pkg-go';
-
-// Sum multiple numbers
-const result = sum(1, 2, 3, 4, 5);
-console.log(result); // Output: 15
-
-// Sum with array spread
-const numbers = [10, 20, 30];
-const total = sum(...numbers);
-console.log(total); // Output: 60
-
-// Sum with no arguments
-const empty = sum();
-console.log(empty); // Output: 0
-```
-
-#### TypeScript Usage
-
-```typescript
-import { sum } from '@g8k/js-pkg-go';
-
-const calculate = (values: number[]): number => {
-  return sum(...values);
-};
-
-const result = calculate([1, 2, 3]);
-console.log(result); // Output: 6
-```
-
-## API Reference
-
-### `sum(...args: number[]): number`
-
-Calculates the sum of all provided numbers.
-
-**Parameters:**
-- `...args: number[]` - Variable number of numeric arguments to sum
-
-**Returns:**
-- `number` - The sum of all provided numbers. Returns 0 if no arguments are provided.
-
-**Example:**
-```javascript
-sum(1, 2, 3); // Returns 6
-sum(); // Returns 0
-sum(10, -5, 3); // Returns 8
-```
-
-## Development
-
-To install dependencies for development:
-
-```bash
-bun install
-```
-
-### Testing
-
-The library uses a dedicated test script (`test.ts`) for all testing functionality:
-
-```bash
-# Run all tests with coverage
-bun run test:coverage
-
-# Run specific test file in watch mode
-bun run test:file <filename>
-```
-
-### Building
-
-The library uses a focused build script (`build.ts`) with two main workflows:
-
-```bash
-# Development build (unminified, with sourcemaps)
-bun run build:dev
-
-# Production build (minified, optimized)
-bun run build:prod
-```
-
-**Advanced build options:**
-```bash
-# Create package tarball after build
-bun run build.ts prod --pack
-
-# Development with watch mode (rebuilds on file changes)
-bun run build.ts dev --watch
-
-# Custom build configurations
-bun run build.ts prod --target=browser --format=esm
-```
-
-### Publishing
-
-The library uses a streamlined publish workflow that automatically builds, validates, and publishes:
-
-```bash
-# Show package information
-bun run publish:info
-
-# Full patch release (build → validate → bump → publish)
-bun run publish:patch
-
-# Full minor release (build → validate → bump → publish)
-bun run publish:minor
-
-# Full major release (build → validate → bump → publish)
-bun run publish:major
-```
-
-**Publishing workflow includes:**
-- ✅ Production build
-- ✅ Package validation
-- ✅ Version bump
-- ✅ NPM publishing
-
-**Test releases:**
-```bash
-# Test a release without actually publishing
-bun run publish:major --dry-run
-```
-
-## License
-
-MIT
-
-## Author
-
-Ramiro M
-
-This project was created using `bun init` in bun v1.2.21. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
